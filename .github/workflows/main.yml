@@ -26,5 +26,9 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
+      - name: Install GLFW runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglfw3 xvfb
       - name: Run the default task
-        run: bundle exec rake
+        run: xvfb-run -a bundle exec rake
