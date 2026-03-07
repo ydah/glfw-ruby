@@ -3,7 +3,7 @@
 require_relative "lib/glfw/version"
 
 Gem::Specification.new do |spec|
-  spec.name = "glfw"
+  spec.name = "glfw-ruby"
   spec.version = GLFW::VERSION
   spec.authors = ["Yudai Takada"]
   spec.email = ["t.yudai92@gmail.com"]
@@ -12,13 +12,13 @@ Gem::Specification.new do |spec|
   spec.description = "Pure Ruby FFI bindings for the GLFW library, providing both " \
                      "low-level C API access and high-level Ruby OOP interface for " \
                      "OpenGL/Vulkan window, context, and input management."
-  spec.homepage = "https://github.com/ydah/glfw"
+  spec.homepage = "https://github.com/ydah/glfw-ruby"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.1.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/ydah/glfw"
-  spec.metadata["changelog_uri"] = "https://github.com/ydah/glfw/blob/main/CHANGELOG.md"
+  spec.metadata["source_code_uri"] = "https://github.com/ydah/glfw-ruby"
+  spec.metadata["changelog_uri"] = "https://github.com/ydah/glfw-ruby/blob/main/CHANGELOG.md"
 
   gemspec = File.basename(__FILE__)
   spec.files = IO.popen(%w[git ls-files -z], chdir: __dir__, err: IO::NULL) do |ls|
