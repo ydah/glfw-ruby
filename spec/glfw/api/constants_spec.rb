@@ -1,6 +1,14 @@
 # frozen_string_literal: true
 
 RSpec.describe "GLFW Constants" do
+  describe "version macros" do
+    it "defines GLFW version constants" do
+      expect(GLFW::GLFW_VERSION_MAJOR).to eq(3)
+      expect(GLFW::GLFW_VERSION_MINOR).to eq(4)
+      expect(GLFW::GLFW_VERSION_REVISION).to eq(0)
+    end
+  end
+
   describe "boolean values" do
     it "defines GLFW_TRUE and GLFW_FALSE" do
       expect(GLFW::GLFW_TRUE).to eq(1)
@@ -160,6 +168,11 @@ RSpec.describe "GLFW Constants" do
       expect(GLFW::GLFW_PLATFORM_WAYLAND).to eq(0x00060003)
       expect(GLFW::GLFW_PLATFORM_X11).to eq(0x00060004)
       expect(GLFW::GLFW_PLATFORM_NULL).to eq(0x00060005)
+    end
+
+    it "defines the ANGLE platform init hint and compatibility alias" do
+      expect(GLFW::GLFW_ANGLE_PLATFORM_TYPE).to eq(0x00050002)
+      expect(GLFW::GLFW_ANGLE_PLATFORM_TYPE_HINT).to eq(GLFW::GLFW_ANGLE_PLATFORM_TYPE)
     end
   end
 
