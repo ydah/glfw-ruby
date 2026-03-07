@@ -1,4 +1,4 @@
-# glfw
+# glfw-ruby
 
 Pure Ruby FFI bindings for GLFW 3.3/3.4.
 
