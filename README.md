@@ -1,39 +1,223 @@
-# Glfw
+# glfw
 
-TODO: Delete this and the text below, and describe your gem
+Pure Ruby FFI bindings for GLFW 3.3/3.4.
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/glfw`. To experiment with that code, run `bin/console` for an interactive prompt.
+This gem exposes:
+
+- `GLFW::API` for low-level access that stays close to the C API
+- Ruby-friendly wrappers such as `GLFW::Window`, `GLFW::Monitor`, `GLFW::Cursor`, `GLFW::Joystick`, and `GLFW::Gamepad`
+- GLFW 3.4 additions including platform queries, allocator support, and Vulkan loader hooks
+
+The gem does not bundle GLFW itself. You need a native GLFW shared library installed on the machine.
+
+## Requirements
+
+- Ruby `>= 3.1`
+- A native GLFW 3.3 or 3.4 shared library available to the dynamic linker
+
+If the loader cannot find the library automatically, set `GLFW_LIB_PATH` to the full path of the shared library.
 
 ## Installation
 
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
-
-Install the gem and add to the application's Gemfile by executing:
+Add the gem:
 
 ```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+bundle add glfw
 ```
 
-If bundler is not being used to manage dependencies, install the gem by executing:
+Or install it directly:
 
 ```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+gem install glfw
 ```
 
-## Usage
+Install the native GLFW library separately:
 
-TODO: Write usage instructions here
+### macOS
+
+```bash
+brew install glfw
+```
+
+### Ubuntu / Debian
+
+```bash
+sudo apt-get install libglfw3
+```
+
+### Windows
+
+Install a GLFW DLL and make sure it is on `PATH`, or point `GLFW_LIB_PATH` at the DLL file.
+
+## Quick Start
+
+```ruby
+require "glfw"
+
+GLFW.on_error do |code, description|
+  warn "[GLFW #{code}] #{description}"
+end
+
+GLFW.init
+
+begin
+  window = GLFW::Window.new(
+    800,
+    600,
+    "Hello GLFW",
+    visible: false,
+    context_version_major: 3,
+    context_version_minor: 3
+  )
+
+  window.make_context_current
+  window.show
+
+  until window.should_close?
+    # draw here
+    window.swap_buffers
+    GLFW.poll_events
+  end
+ensure
+  window&.destroy
+  GLFW.terminate
+end
+```
+
+## High-Level API
+
+The high-level layer wraps common GLFW concepts in plain Ruby objects.
+
+### `GLFW`
+
+- `GLFW.init` / `GLFW.terminate`
+- `GLFW.version`
+- `GLFW.version_at_least?(major, minor)`
+- `GLFW.poll_events`
+- `GLFW.wait_events(timeout: nil)`
+- `GLFW.post_empty_event`
+- `GLFW.time` / `GLFW.time=`
+- `GLFW.clipboard` / `GLFW.clipboard=`
+- `GLFW.platform`
+- `GLFW.platform_supported?(platform_constant)`
+- `GLFW.on_error { |code, description| ... }`
+
+### `GLFW::Window`
+
+Supports window creation, context management, input polling, attributes, and callbacks.
+
+Examples of supported operations:
+
+- title, size, position, framebuffer size, frame size, content scale, opacity
+- show / hide / focus / maximize / restore / iconify
+- fullscreen and windowed transitions
+- icon updates via `set_icon` / `clear_icon`
+- cursor assignment and cursor position access
+- keyboard and mouse input queries
+- callbacks such as `on_key`, `on_char`, `on_mouse_button`, `on_cursor_pos`, `on_scroll`, `on_drop`, `on_resize`, `on_close`, and more
+
+Window hints are passed as keyword arguments:
+
+```ruby
+window = GLFW::Window.new(
+  1280,
+  720,
+  "Example",
+  visible: false,
+  resizable: true,
+  opengl_profile: :core,
+  context_version_major: 4,
+  context_version_minor: 1
+)
+```
+
+### `GLFW::Monitor`
+
+- `GLFW::Monitor.all`
+- `GLFW::Monitor.primary`
+- monitor name, position, workarea, physical size, content scale
+- video modes and current video mode
+- gamma and gamma ramps
+- hotplug callback via `GLFW::Monitor.on_connect`
+
+### `GLFW::Cursor` and `GLFW::Image`
+
+- create standard cursors with `GLFW::Cursor.standard`
+- create custom cursors from RGBA image data with `GLFW::Cursor.create`
+- build image payloads with `GLFW::Image.from_rgba`
+
+### `GLFW::Joystick` and `GLFW::Gamepad`
+
+- joystick presence, name, GUID, axes, buttons, hats
+- gamepad detection and state access
+- gamepad mapping updates
+- joystick connection callback via `GLFW::Joystick.on_connect`
+
+## Low-Level API
+
+`GLFW::API` mirrors the native C API through FFI `attach_function` declarations. Use it when you want direct access to GLFW without the object wrappers.
+
+```ruby
+require "glfw"
+
+puts GLFW::API.glfwGetVersionString
+puts GLFW::API.glfwPlatformSupported(GLFW::GLFW_PLATFORM_X11)
+```
+
+Low-level types live under `GLFW::API`, including:
+
+- `GLFWvidmode`
+- `GLFWgammaramp`
+- `GLFWimage`
+- `GLFWgamepadstate`
+- `GLFWallocator`
+
+The binding also exposes the usual GLFW constants, error codes, window hints, platform constants, input constants, and cursor shapes.
+
+## Errors
+
+Base error classes:
+
+- `GLFW::Error`
+- `GLFW::LibraryNotFoundError`
+- `GLFW::InitError`
+- `GLFW::NotSupportedError`
+- `GLFW::APIError`
+
+If no custom error callback is registered, `GLFW.init` installs a default callback that prints GLFW error messages to stderr.
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+Install dependencies:
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+```bash
+bundle install
+```
+
+Run the test suite:
+
+```bash
+bundle exec rspec
+```
+
+Or run the default task:
+
+```bash
+bundle exec rake
+```
+
+On headless Linux, run specs under Xvfb:
+
+```bash
+xvfb-run -a bundle exec rspec
+```
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/[USERNAME]/glfw.
+Issues and pull requests are welcome at:
+
+- https://github.com/ydah/glfw-ruby
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+Released under the [MIT License](LICENSE.txt).
