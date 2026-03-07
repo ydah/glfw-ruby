@@ -53,9 +53,13 @@ RSpec.describe GLFW do
   end
 
   describe ".platform" do
-    it "returns a platform symbol" do
-      platform = GLFW.platform
-      expect(%i[win32 cocoa wayland x11 null]).to include(platform)
+    it "reflects whether the loaded GLFW runtime supports platform queries" do
+      if GLFW.version_at_least?(3, 4)
+        platform = GLFW.platform
+        expect(%i[win32 cocoa wayland x11 null]).to include(platform)
+      else
+        expect { GLFW.platform }.to raise_error(GLFW::NotSupportedError, /glfwGetPlatform requires GLFW 3\.4\+/)
+      end
     end
   end
 

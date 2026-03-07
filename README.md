@@ -98,8 +98,8 @@ The high-level layer wraps common GLFW concepts in plain Ruby objects.
 - `GLFW.post_empty_event`
 - `GLFW.time` / `GLFW.time=`
 - `GLFW.clipboard` / `GLFW.clipboard=`
-- `GLFW.platform`
-- `GLFW.platform_supported?(platform_constant)`
+- `GLFW.platform` (`GLFW 3.4+` runtime only)
+- `GLFW.platform_supported?(platform_constant)` (`GLFW 3.4+` runtime only)
 - `GLFW.on_error { |code, description| ... }`
 
 ### `GLFW::Window`
