@@ -7,6 +7,12 @@ module GLFW
     typedef :pointer, :GLFWwindow
     typedef :pointer, :GLFWmonitor
     typedef :pointer, :GLFWcursor
+    typedef :pointer, :GLFWglproc
+    typedef :pointer, :GLFWvkproc
+
+    callback :GLFWallocatefun, [:size_t, :pointer], :pointer
+    callback :GLFWreallocatefun, [:pointer, :size_t, :pointer], :pointer
+    callback :GLFWdeallocatefun, [:pointer, :pointer], :void
 
     class GLFWvidmode < FFI::Struct
       layout :width, :int,
@@ -36,10 +42,34 @@ module GLFW
     end
 
     class GLFWallocator < FFI::Struct
-      layout :allocate, :pointer,
-             :reallocate, :pointer,
-             :deallocate, :pointer,
+      layout :allocate, :GLFWallocatefun,
+             :reallocate, :GLFWreallocatefun,
+             :deallocate, :GLFWdeallocatefun,
              :user, :pointer
+
+      def self.build(allocate:, reallocate:, deallocate:, user: nil)
+        allocator = new
+        allocator.allocate = allocate
+        allocator.reallocate = reallocate
+        allocator.deallocate = deallocate
+        allocator[:user] = user
+        allocator
+      end
+
+      def allocate=(callback)
+        @allocate_callback = callback
+        self[:allocate] = callback
+      end
+
+      def reallocate=(callback)
+        @reallocate_callback = callback
+        self[:reallocate] = callback
+      end
+
+      def deallocate=(callback)
+        @deallocate_callback = callback
+        self[:deallocate] = callback
+      end
     end
 
     callback :GLFWerrorfun, [:int, :string], :void

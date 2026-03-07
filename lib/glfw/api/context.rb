@@ -6,6 +6,6 @@ module GLFW
     attach_function :glfwGetCurrentContext, [], :GLFWwindow
     attach_function :glfwSwapInterval, [:int], :void
     attach_function :glfwExtensionSupported, [:string], :int
-    attach_function :glfwGetProcAddress, [:string], :pointer
+    attach_function :glfwGetProcAddress, [:string], :GLFWglproc
   end
 end

@@ -7,7 +7,7 @@ module GLFW
       glfwPlatformSupported: [[:int], :int],
       glfwGetWindowTitle: [[:GLFWwindow], :string],
       glfwInitAllocator: [[:pointer], :void],
-      glfwInitVulkanLoader: [[:pointer], :void]
+      glfwInitVulkanLoader: [[:GLFWvkproc], :void]
     }.freeze
 
     def self.bind_v34_functions!
