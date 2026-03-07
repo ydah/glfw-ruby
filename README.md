@@ -84,6 +84,26 @@ ensure
 end
 ```
 
+## Examples
+
+Example scripts live in `examples/` and can be run from a source checkout.
+
+```bash
+bundle exec ruby examples/01_minimal_window.rb
+```
+
+Available examples:
+
+- `examples/01_minimal_window.rb` - smallest window + event loop example
+- `examples/02_input_callbacks.rb` - keyboard, mouse, cursor, scroll, and drop callbacks
+- `examples/03_window_attributes.rb` - window title, size, position, opacity, and attribute changes
+- `examples/04_monitor_info.rb` - monitor enumeration and video mode inspection
+- `examples/05_custom_cursor_and_icon.rb` - generated cursor and window icon data
+- `examples/06_gamepad_inspector.rb` - joystick and gamepad state inspector
+- `examples/07_glfw_34_features.rb` - platform queries and other GLFW 3.4 runtime-only features
+
+On headless Linux, run windowed examples under Xvfb.
+
 ## High-Level API
 
 The high-level layer wraps common GLFW concepts in plain Ruby objects.
