@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open a window with GLFW | glfw-ruby</title>
+  <meta name="description" content="Pure Ruby FFI bindings for GLFW 3.3/3.4.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">glfw-ruby</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/glfw-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Open a window with GLFW</h1>
+    <p>Pure Ruby FFI bindings for GLFW 3.3/3.4.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.1.0.</p>
+      <pre><code>gem install glfw-ruby</code></pre>
+      <a href="https://github.com/ydah/glfw-ruby#requirements">Requirements on GitHub</a>
+      <a href="https://rubygems.org/gems/glfw-ruby">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>require "glfw"
+
+GLFW.on_error do |code, description|
+  warn "[GLFW #{code}] #{description}"
+end
+
+GLFW.init
+
+begin
+  window = GLFW::Window.new(
+    800,
+    600,
+    "Hello GLFW",
+    visible: false,
+    context_version_major: 3,
+    context_version_minor: 3
+  )
+
+  window.make_context_current
+  window.show
+
+  until window.should_close?
+    # draw here
+    window.swap_buffers
+    GLFW.poll_events
+  end
+ensure
+  window&amp;.destroy
+  GLFW.terminate
+end</code></pre>
+      <a href="https://github.com/ydah/glfw-ruby#quick-start">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/glfw-ruby">RubyGems</a>
+  <a href="https://github.com/ydah/glfw-ruby#readme">README</a>
+  <a href="https://github.com/ydah/glfw-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | glfw-ruby</title>
+  <meta name="description" content="Pure Ruby FFI bindings for GLFW 3.3/3.4.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">glfw-ruby</a>
+    <a href="https://github.com/ydah/glfw-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#requirements">Requirements</a>
+<a href="#quick-start">Quick Start</a>
+<a href="#examples">Examples</a>
+<a href="#high-level-api">High-Level API</a>
+<a href="#low-level-api">Low-Level API</a>
+<a href="#errors">Errors</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/glfw-ruby#readme">glfw-ruby README on main</a>. Check the <a href="https://rubygems.org/gems/glfw-ruby">published version</a> for release availability.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Ruby <code>&gt;= 3.1</code></li>
+<li>A native GLFW 3.3 or 3.4 shared library available to the dynamic linker</li>
+</ul>
+<p>If the loader cannot find the library automatically, set <code>GLFW_LIB_PATH</code> to the full path of the shared library.</p>
+<h2 id="quick-start">Quick Start</h2>
+<pre><code class="language-ruby">require &quot;glfw&quot;
+
+GLFW.on_error do |code, description|
+  warn &quot;[GLFW #{code}] #{description}&quot;
+end
+
+GLFW.init
+
+begin
+  window = GLFW::Window.new(
+    800,
+    600,
+    &quot;Hello GLFW&quot;,
+    visible: false,
+    context_version_major: 3,
+    context_version_minor: 3
+  )
+
+  window.make_context_current
+  window.show
+
+  until window.should_close?
+    # draw here
+    window.swap_buffers
+    GLFW.poll_events
+  end
+ensure
+  window&amp;.destroy
+  GLFW.terminate
+end
+</code></pre>
+<h2 id="examples">Examples</h2>
+<p>Example scripts live in <code>examples/</code> and can be run from a source checkout.</p>
+<pre><code class="language-bash">bundle exec ruby examples/01_minimal_window.rb
+</code></pre>
+<p>Available examples:</p>
+<ul>
+<li><code>examples/01_minimal_window.rb</code> - smallest window + event loop example</li>
+<li><code>examples/02_input_callbacks.rb</code> - keyboard, mouse, cursor, scroll, and drop callbacks</li>
+<li><code>examples/03_window_attributes.rb</code> - window title, size, position, opacity, and attribute changes</li>
+<li><code>examples/04_monitor_info.rb</code> - monitor enumeration and video mode inspection</li>
+<li><code>examples/05_custom_cursor_and_icon.rb</code> - generated cursor and window icon data</li>
+<li><code>examples/06_gamepad_inspector.rb</code> - joystick and gamepad state inspector</li>
+<li><code>examples/07_glfw_34_features.rb</code> - platform queries and other GLFW 3.4 runtime-only features</li>
+</ul>
+<p>On headless Linux, run windowed examples under Xvfb.</p>
+<h2 id="high-level-api">High-Level API</h2>
+<p>The high-level layer wraps common GLFW concepts in plain Ruby objects.</p>
+<h3><code>GLFW</code></h3>
+<ul>
+<li><code>GLFW.init</code> / <code>GLFW.terminate</code></li>
+<li><code>GLFW.version</code></li>
+<li><code>GLFW.version_at_least?(major, minor)</code></li>
+<li><code>GLFW.poll_events</code></li>
+<li><code>GLFW.wait_events(timeout: nil)</code></li>
+<li><code>GLFW.post_empty_event</code></li>
+<li><code>GLFW.time</code> / <code>GLFW.time=</code></li>
+<li><code>GLFW.clipboard</code> / <code>GLFW.clipboard=</code></li>
+<li><code>GLFW.platform</code> (<code>GLFW 3.4+</code> runtime only)</li>
+<li><code>GLFW.platform_supported?(platform_constant)</code> (<code>GLFW 3.4+</code> runtime only)</li>
+<li><code>GLFW.on_error { |code, description| ... }</code></li>
+</ul>
+<h3><code>GLFW::Window</code></h3>
+<p>Supports window creation, context management, input polling, attributes, and callbacks.</p>
+<p>Examples of supported operations:</p>
+<ul>
+<li>title, size, position, framebuffer size, frame size, content scale, opacity</li>
+<li>show / hide / focus / maximize / restore / iconify</li>
+<li>fullscreen and windowed transitions</li>
+<li>icon updates via <code>set_icon</code> / <code>clear_icon</code></li>
+<li>cursor assignment and cursor position access</li>
+<li>keyboard and mouse input queries</li>
+<li>callbacks such as <code>on_key</code>, <code>on_char</code>, <code>on_mouse_button</code>, <code>on_cursor_pos</code>, <code>on_scroll</code>, <code>on_drop</code>, <code>on_resize</code>, <code>on_close</code>, and more</li>
+</ul>
+<p>Window hints are passed as keyword arguments:</p>
+<pre><code class="language-ruby">window = GLFW::Window.new(
+  1280,
+  720,
+  &quot;Example&quot;,
+  visible: false,
+  resizable: true,
+  opengl_profile: :core,
+  context_version_major: 4,
+  context_version_minor: 1
+)
+</code></pre>
+<h3><code>GLFW::Monitor</code></h3>
+<ul>
+<li><code>GLFW::Monitor.all</code></li>
+<li><code>GLFW::Monitor.primary</code></li>
+<li>monitor name, position, workarea, physical size, content scale</li>
+<li>video modes and current video mode</li>
+<li>gamma and gamma ramps</li>
+<li>hotplug callback via <code>GLFW::Monitor.on_connect</code></li>
+</ul>
+<h3><code>GLFW::Cursor</code> and <code>GLFW::Image</code></h3>
+<ul>
+<li>create standard cursors with <code>GLFW::Cursor.standard</code></li>
+<li>create custom cursors from RGBA image data with <code>GLFW::Cursor.create</code></li>
+<li>build image payloads with <code>GLFW::Image.from_rgba</code></li>
+</ul>
+<h3><code>GLFW::Joystick</code> and <code>GLFW::Gamepad</code></h3>
+<ul>
+<li>joystick presence, name, GUID, axes, buttons, hats</li>
+<li>gamepad detection and state access</li>
+<li>gamepad mapping updates</li>
+<li>joystick connection callback via <code>GLFW::Joystick.on_connect</code></li>
+</ul>
+<h2 id="low-level-api">Low-Level API</h2>
+<p><code>GLFW::API</code> mirrors the native C API through FFI <code>attach_function</code> declarations. Use it when you want direct access to GLFW without the object wrappers.</p>
+<pre><code class="language-ruby">require &quot;glfw&quot;
+
+puts GLFW::API.glfwGetVersionString
+puts GLFW::API.glfwPlatformSupported(GLFW::GLFW_PLATFORM_X11)
+</code></pre>
+<p>Low-level types live under <code>GLFW::API</code>, including:</p>
+<ul>
+<li><code>GLFWvidmode</code></li>
+<li><code>GLFWgammaramp</code></li>
+<li><code>GLFWimage</code></li>
+<li><code>GLFWgamepadstate</code></li>
+<li><code>GLFWallocator</code></li>
+</ul>
+<p>The binding also exposes the usual GLFW constants, error codes, window hints, platform constants, input constants, and cursor shapes.</p>
+<h2 id="errors">Errors</h2>
+<p>Base error classes:</p>
+<ul>
+<li><code>GLFW::Error</code></li>
+<li><code>GLFW::LibraryNotFoundError</code></li>
+<li><code>GLFW::InitError</code></li>
+<li><code>GLFW::NotSupportedError</code></li>
+<li><code>GLFW::APIError</code></li>
+</ul>
+<p>If no custom error callback is registered, <code>GLFW.init</code> installs a default callback that prints GLFW error messages to stderr.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/glfw-ruby">RubyGems</a>
+  <a href="https://github.com/ydah/glfw-ruby#readme">README</a>
+  <a href="https://github.com/ydah/glfw-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>
